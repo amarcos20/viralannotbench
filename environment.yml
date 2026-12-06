@@ -1,0 +1,16 @@
+name: viralannotbench
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.11
+  - diamond
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cpu
+      - torch
+      - transformers
+      - h5py
+      - numpy
+      - pandas
+      - scikit-learn
+      - psutil
+      - biopython

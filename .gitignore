@@ -1,0 +1,7 @@
+data/raw/*
+embeddings/*
+!**/.gitkeep
+*.h5
+__pycache__/
+.snakemake/
+*.dmnd
