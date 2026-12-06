@@ -33,3 +33,5 @@ python methods/diamond.py build --faa data/raw/phrog/reference_minus_sample.faa 
 python methods/diamond.py predict --fasta data/splits/phase1/sample.faa --db results/diamond/phrog_ref.dmnd --out results/diamond/phase1_pred.csv
 ```
 Os dados do PHROG (v4) vêm de https://phrogs.lmge.uca.fr/ e descarregam-se para data/raw/phrog/ (FAA_phrog.tar.gz e phrog_annot_v4.tsv).
+
+Hardware: AMD Ryzen 7 7730U with Radeon Graphics, 16 threads, 12 GB RAM.
