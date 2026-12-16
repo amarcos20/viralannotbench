@@ -24,6 +24,20 @@ Numa amostra de 1000 proteínas PHROG com a família inteira retirada da referê
 3. **O ganho vem da combinação, não da substituição.** Onde o DIAMOND responde, responde melhor (84% contra 65% da sonda); a combinação sobe o F1 macro de 0,44 para 0,57.
 4. **O custo cresce muito mais depressa do que o ganho.** Em 16 threads de CPU, 50 mil proteínas levam cerca de 0,7 h com o 8M, 2,2 h com o 35M e 7,2 h com o 150M. De 8M para 150M o custo multiplica por 10 e a exatidão sobe de 0,47 para 0,55.
 
+## O universo de proteínas
+
+Cada ponto é uma proteína da amostra, projetada com t-SNE a partir das embeddings do ESM-2 150M (`python eval/embedding_maps.py`).
+
+![Universo de proteínas por categoria](results/fig_map_categories.png)
+
+As caudas formam uma ilha clara e os "moron" um grupo à parte; as restantes categorias misturam-se, o que explica que uma sonda linear fique perto de 0,55.
+
+![Onde a homologia falha](results/fig_map_homology.png)
+
+Verde: o DIAMOND acerta; vermelho: erra; azul e cinzento: sem hit, com a sonda a acertar ou a errar. A homologia falha em todo o mapa, não só numa região, e a sonda recupera cerca de metade das proteínas sem hit.
+
+![Matriz de confusão](results/fig_confusion.png)
+
 ## O que a literatura acrescenta
 
 Números dos próprios artigos; não são comparáveis entre si (etiquetas, partições e métricas diferem) e só se usam para situar o resultado acima.
@@ -66,6 +80,7 @@ python methods/diamond.py predict --fasta data/splits/phase1/sample.faa --db res
 python eval/score_predictions.py --pred results/diamond/phase1_pred.csv
 python eval/probe_phase1.py                       # sondas lineares sobre as embeddings em cache
 python eval/make_figures.py
+python eval/embedding_maps.py                     # mapas t-SNE e matriz de confusão
 ```
 
 Os dados do PHROG (v4) vêm de https://phrogs.lmge.uca.fr/ e descarregam-se para `data/raw/phrog/`. Hardware: AMD Ryzen 7 7730U, 16 threads, 12 GB de RAM, sem GPU. A arquitetura está em [`ARCHITECTURE.pdf`](ARCHITECTURE.pdf).
