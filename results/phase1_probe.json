@@ -1,0 +1,45 @@
+{
+ "n": 1000,
+ "classes": [
+  "DNA, RNA and nucleotide metabolism",
+  "connector",
+  "head and packaging",
+  "integration and excision",
+  "lysis",
+  "moron, auxiliary metabolic gene and host takeover",
+  "other",
+  "tail",
+  "transcription regulation"
+ ],
+ "majority_class_acc": 0.259,
+ "8M": {
+  "accuracy": 0.472,
+  "macro_f1": 0.37438663932073785,
+  "accuracy_on_diamond_unannotated": 0.3938223938223938,
+  "accuracy_on_diamond_annotated": 0.5560165975103735,
+  "hybrid_accuracy": 0.608,
+  "hybrid_macro_f1": 0.5435051467439245
+ },
+ "35M": {
+  "accuracy": 0.532,
+  "macro_f1": 0.4395697256882276,
+  "accuracy_on_diamond_unannotated": 0.44015444015444016,
+  "accuracy_on_diamond_annotated": 0.6307053941908713,
+  "hybrid_accuracy": 0.632,
+  "hybrid_macro_f1": 0.5663106545577575
+ },
+ "150M": {
+  "accuracy": 0.55,
+  "macro_f1": 0.44742965349405406,
+  "accuracy_on_diamond_unannotated": 0.4613899613899614,
+  "accuracy_on_diamond_annotated": 0.6452282157676349,
+  "hybrid_accuracy": 0.643,
+  "hybrid_macro_f1": 0.5673794956569743
+ },
+ "diamond": {
+  "accuracy_overall": 0.404,
+  "accuracy_on_unannotated": 0.0,
+  "n_unannotated": 518,
+  "macro_f1": 0.4447030735675843
+ }
+}

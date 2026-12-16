@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>ViralAnnotBench: arquitetura e justificação</title>
+<!-- Fonte de ARCHITECTURE.pdf: google-chrome --headless --no-pdf-header-footer --print-to-pdf=ARCHITECTURE.pdf docs/architecture.html -->
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  body { font: 9.5pt/1.45 Arial, Helvetica, sans-serif; color: #000; margin: 0; }
+  h1 { font-size: 19pt; margin: 0 0 4px; }
+  .sub { font-size: 10.5pt; margin: 0 0 10px; border-bottom: 2px solid #000; padding-bottom: 8px; }
+  h2 { font-size: 11.5pt; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 3px; margin: 18px 0 8px; break-after: avoid; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.5pt; }
+  .legend { font-size: 8pt; display: flex; gap: 22px; margin-bottom: 8px; }
+  .legend i { display: inline-block; width: 22px; height: 9px; border: 1px solid #000; margin-right: 5px; }
+  .row { display: flex; gap: 20px; margin-bottom: 8px; }
+  .box { flex: 1; border: 1px solid #000; text-align: center; padding: 9px 5px; font-size: 7.5pt; position: relative; }
+  .box b { display: block; font-size: 8.5pt; margin-bottom: 2px; }
+  .box:not(:last-child)::after { content: "\2192"; position: absolute; right: -16px; top: 35%; font-size: 11pt; }
+  .data, .legend .data { border-style: dashed; }
+  .ext, .legend .ext { border-width: 2.5px; border-radius: 8px; }
+  .planned { color: #777; border-color: #999; }
+  .down { text-align: center; font-size: 11pt; margin: -4px 0 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.3pt; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 7px 5px 0; border-bottom: 1px solid #000; }
+  th { border-top: 1px solid #000; }
+  tr { break-inside: avoid; }
+  footer { margin-top: 16px; font-size: 8pt; color: #444; }
+</style></head><body>
+<h1>ViralAnnotBench: arquitetura do estudo e justificação</h1>
+<p class="sub">Anotação funcional de proteínas de bacteriófago (PHROG): homologia, estrutura e modelos de linguagem, medidos em CPU e lidos contra a literatura</p>
+<h2>Objetivo</h2>
+<p>Responder onde é que um modelo de linguagem de proteínas acrescenta algo à homologia e a que custo, com uma amostra de 1000 proteínas PHROG e a evidência publicada. O projeto está fechado: não corre Phold, HMMs nem modelos grandes, e diz o que isso limita.</p>
+<h2>Arquitetura</h2>
+<div class="legend"><span><i></i>passo de processamento</span><span><i class="data"></i>dados / artefacto</span><span><i class="ext"></i>sistema externo ou pessoa</span></div>
+<div class="row">
+ <div class="box ext"><b>1. PHROG v4</b>famílias, anotação, categorias</div>
+ <div class="box"><b>2. Amostra</b>prepare_phase1.py: 1 proteína por cluster, cluster fora da referência</div>
+ <div class="box data"><b>3. Interface comum</b>FASTA &rarr; CSV (categoria, confiança, tempo)</div>
+ <div class="box"><b>4. DIAMOND</b>methods/diamond.py</div>
+</div>
+<div class="down">&#8595;</div>
+<div class="row">
+ <div class="box"><b>5. ESM-2 8M, 35M, 150M</b>extract_embeddings.py, CPU</div>
+ <div class="box data"><b>6. Embeddings</b>cache .h5 por modelo</div>
+ <div class="box"><b>7. Sonda linear</b>probe_phase1.py, validação cruzada</div>
+ <div class="box"><b>8. Pontuação</b>cobertura, exatidão, F1 macro</div>
+</div>
+<div class="down">&#8595;</div>
+<div class="row">
+ <div class="box ext"><b>9. Literatura</b>Pharokka, Phold, Flamholz, Phynteny, Evo 2</div>
+ <div class="box data"><b>10. Figuras e README</b>make_figures.py</div>
+</div>
+<h2>Etapa a etapa: o que faz e porquê</h2>
+<table>
+<tr><th>#</th><th>Etapa</th><th>O que faz</th><th>Porque é assim</th><th>Alternativa não seguida / custo</th></tr>
+<tr><td>2</td><td><b>Amostra</b></td><td>1000 proteínas, uma por cluster, com o cluster inteiro retirado da referência.</td><td>Sem retirar o cluster a homologia vê a família dos dois lados e ganha por memória.</td><td>Partições por identidade (&ge;90 a &lt;30%) mediriam onde cada método deixa de funcionar; exigem MMseqs2 e muito mais cálculo.</td></tr>
+<tr><td>3</td><td><b>Interface comum</b></td><td>Cada método devolve protein_id, categoria prevista (ou unannotated), confiança e tempo.</td><td>Permite comparar métodos diferentes com as mesmas métricas e separar cobertura de exatidão.</td><td>Formatos próprios de cada ferramenta.</td></tr>
+<tr><td>4</td><td><b>DIAMOND</b></td><td>Melhor hit contra a referência sem a amostra.</td><td>A linha de base de homologia mais simples e rápida.</td><td>HMMs (PyHMMER, Pharokka) e Phold são mais sensíveis e não foram corridos.</td></tr>
+<tr><td>5-6</td><td><b>ESM-2 e cache</b></td><td>Embeddings médias por proteína, em float16, com tempo e memória medidos.</td><td>O custo é parte do resultado; a cache permite várias sondas sem repetir a inferência.</td><td>650M e 3B pedem GPU; ficam fora.</td></tr>
+<tr><td>7</td><td><b>Sonda linear</b></td><td>Regressão logística com validação cruzada de 5 partições; combinação com o DIAMOND onde este anota.</td><td>Uma sonda linear mede o que a embedding já sabe, sem treinar o modelo.</td><td>Partições de validação não estratificadas por identidade: pode favorecer a sonda.</td></tr>
+<tr><td>9</td><td><b>Literatura</b></td><td>Lê os artigos e anota o princípio, o resultado e o limite de cada um.</td><td>Situa a medição local sem a comparar numericamente com números de outros protocolos.</td><td>Números por categoria do Phold não verificados (acesso ao texto bloqueado).</td></tr>
+</table>
+<footer>Os resultados valem para esta amostra de 1000 proteínas; a contaminação do pré-treino do ESM-2 não foi auditada.</footer>
+</body></html>
