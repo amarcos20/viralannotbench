@@ -1,0 +1,19 @@
+{
+  "n": 1000,
+  "n_annotated": 482,
+  "coverage": 0.482,
+  "accuracy_annotated": 0.8381742738589212,
+  "accuracy_overall": 0.404,
+  "macro_f1": 0.44470307356758443,
+  "f1_per_category": {
+    "DNA, RNA and nucleotide metabolism": 0.5751633986928104,
+    "connector": 0.25,
+    "head and packaging": 0.4140625,
+    "integration and excision": 0.2857142857142857,
+    "lysis": 0.5714285714285714,
+    "moron, auxiliary metabolic gene and host takeover": 0.18518518518518517,
+    "other": 0.4225352112676056,
+    "tail": 0.7527839643652561,
+    "transcription regulation": 0.5454545454545454
+  }
+}
